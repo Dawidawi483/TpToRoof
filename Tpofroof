@@ -1,0 +1,64 @@
+-- Clean GUI + TP to Roof Script
+local player = game.Players.LocalPlayer
+local char = player.Character or player.CharacterAdded:Wait()
+local hrp = char:WaitForChild("HumanoidRootPart")
+
+-- GUI
+local ScreenGui = Instance.new("ScreenGui")
+local TPButton = Instance.new("TextButton")
+ScreenGui.Name = "TPRoofGUI"
+ScreenGui.Parent = game.CoreGui
+
+TPButton.Parent = ScreenGui
+TPButton.Size = UDim2.new(0, 180, 0, 60)
+TPButton.Position = UDim2.new(0.5, -90, 0.85, 0) -- bottom center
+TPButton.Text = "Teleport to Roof"
+TPButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+TPButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+TPButton.Font = Enum.Font.GothamBold
+TPButton.TextSize = 20
+TPButton.BorderSizePixel = 0
+TPButton.AutoButtonColor = true
+
+-- Rounded corners
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(0, 15)
+UICorner.Parent = TPButton
+
+-- Drop shadow
+local Shadow = Instance.new("ImageLabel")
+Shadow.Parent = TPButton
+Shadow.AnchorPoint = Vector2.new(0.5, 0.5)
+Shadow.Position = UDim2.new(0.5, 0, 0.5, 4)
+Shadow.Size = UDim2.new(1, 12, 1, 12)
+Shadow.ZIndex = 0
+Shadow.BackgroundTransparency = 1
+Shadow.Image = "rbxassetid://1316045217"
+Shadow.ImageTransparency = 0.3
+Shadow.ScaleType = Enum.ScaleType.Slice
+Shadow.SliceCenter = Rect.new(10, 10, 118, 118)
+
+-- Function to teleport to roof
+local function tpToRoof()
+    local rayOrigin = hrp.Position + Vector3.new(0, 5, 0)
+    local rayDirection = Vector3.new(0, -500, 0)
+
+    local raycastParams = RaycastParams.new()
+    raycastParams.FilterDescendantsInstances = {char}
+    raycastParams.FilterType = Enum.RaycastFilterType.Blacklist
+
+    local rayResult = workspace:Raycast(rayOrigin, rayDirection, raycastParams)
+
+    if rayResult and rayResult.Instance then
+        local roofPos = rayResult.Instance.Position
+        local roofSize = rayResult.Instance.Size
+
+        hrp.CFrame = CFrame.new(
+            Vector3.new(roofPos.X, roofPos.Y + (roofSize.Y / 2) + 5, roofPos.Z)
+        )
+    else
+        warn("No roof detected under player!")
+    end
+end
+
+TPButton.MouseButton1Click:Connect(tpToRoof)
